@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>VeriCopy</AssemblyName>
+    <RootNamespace>VeriCopy.Gui</RootNamespace>
+    <ApplicationIcon>Assets\VeriCopy.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.5.0</Version>
+    <Product>VeriCopy</Product>
+    <Description>検証付き高速コピー</Description>
+    <!-- WPF の Fluent テーマ (Windows 11 風) は試験的APIのため警告を抑制 -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\VeriCopy.Core.csproj" />
+    <Resource Include="Assets\VeriCopy.ico" />
+  </ItemGroup>
+
+</Project>

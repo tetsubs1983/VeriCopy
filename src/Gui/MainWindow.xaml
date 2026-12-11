@@ -1,0 +1,258 @@
+<Window x:Class="VeriCopy.Gui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VeriCopy" Width="860" Height="780" MinWidth="680" MinHeight="620"
+        WindowStartupLocation="CenterScreen" AllowDrop="True"
+        Icon="pack://application:,,,/Assets/VeriCopy.ico"
+        Background="{DynamicResource ApplicationBackgroundBrush}">
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="Taskbar" />
+    </Window.TaskbarItemInfo>
+
+    <Grid Margin="20,14,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ヘッダー -->
+        <Grid Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal">
+                <Image Source="pack://application:,,,/Assets/VeriCopy.ico" Width="32" Height="32" Margin="0,0,12,0" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="VeriCopy" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="検証付き高速コピー — 書き込んだデータをディスクから読み戻して確認します" Style="{StaticResource Caption}" />
+                </StackPanel>
+            </StackPanel>
+            <Button x:Name="SettingsButton" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="12,6"
+                    Click="Settings_Click" ToolTip="メモリ使用量・並列数・右クリックメニューなどの設定">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                    <TextBlock Text="設定" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+            <StackPanel>
+                <!-- 通知 -->
+                <Border x:Name="NoticeBar" Style="{StaticResource Card}" Visibility="Collapsed"
+                        Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,32,0">
+                            <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" Margin="0,0,10,0" />
+                            <TextBlock x:Name="NoticeText" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button HorizontalAlignment="Right" Padding="6,2" Click="CloseNotice_Click" ToolTip="閉じる">
+                            <TextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="10" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- コピー元 -->
+                <Border x:Name="SourceCard" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" Margin="0,0,8,0" FontSize="15" />
+                                <TextBlock Text="コピー元" Style="{StaticResource SectionTitle}" />
+                                <TextBlock x:Name="SourceSummary" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="AddFilesButton" Click="AddFiles_Click" Padding="10,4" Margin="0,0,6,0">ファイルを追加</Button>
+                                <Button x:Name="AddFolderButton" Click="AddFolder_Click" Padding="10,4" Margin="0,0,6,0">フォルダを追加</Button>
+                                <Button x:Name="RemoveButton" Click="Remove_Click" Padding="10,4" Margin="0,0,6,0" ToolTip="選択した項目を外す (Delete キー)">外す</Button>
+                                <Button x:Name="ClearButton" Click="Clear_Click" Padding="10,4">すべて外す</Button>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Height="170">
+                            <ListBox x:Name="SourceList" SelectionMode="Extended" KeyDown="SourceList_KeyDown"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Glyph}" Style="{StaticResource Glyph}" FontSize="16" Margin="0,0,10,0"
+                                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Parent}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <StackPanel x:Name="DropHint" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                                <TextBlock Text="&#xE896;" Style="{StaticResource Glyph}" FontSize="32" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                <TextBlock Text="ここにファイルやフォルダをドラッグ＆ドロップ" Margin="0,8,0,0" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Text="エクスプローラーの右クリックメニューからも追加できます (設定で有効化)" Style="{StaticResource Caption}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- コピー先 -->
+                <Border x:Name="DestCard" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="&#xE8DE;" Style="{StaticResource Glyph}" Margin="0,0,8,0" FontSize="15" />
+                            <TextBlock Text="コピー先フォルダ" Style="{StaticResource SectionTitle}" />
+                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="DestBox" IsEditable="True" IsTextSearchEnabled="False"
+                                      ToolTip="フォルダをここにドロップしても指定できます" />
+                            <Button x:Name="BrowseButton" Grid.Column="1" Margin="8,0,0,0" Padding="14,5" Click="Browse_Click">参照...</Button>
+                        </Grid>
+                        <TextBlock x:Name="DestInfo" Style="{StaticResource Caption}" Margin="2,6,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- オプション -->
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <CheckBox x:Name="VerifyCheck" Content="コピー後にディスクから読み戻して検証する (推奨)" />
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <TextBlock Text="同名で内容が異なるファイル:" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <ComboBox x:Name="OverwriteBox" MinWidth="220">
+                                    <ComboBoxItem Content="上書きしない" />
+                                    <ComboBoxItem Content="コピー元が新しければ上書き (推奨)" />
+                                    <ComboBoxItem Content="常に上書き" />
+                                </ComboBox>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0"
+                                       Text="サイズと更新日時が同じファイルは自動的にスキップするので、中断しても同じ操作で続きから再開できます。" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Top" Margin="16,0,0,0">
+                            <TextBlock Text="パフォーマンス設定" Style="{StaticResource Caption}" HorizontalAlignment="Right" />
+                            <TextBlock x:Name="PerfSummary" HorizontalAlignment="Right" Margin="0,2,0,0" />
+                            <Button Content="変更..." HorizontalAlignment="Right" Margin="0,6,0,0" Padding="10,3" Click="Settings_Click" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 進捗 -->
+                <Border x:Name="ProgressCard" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="PhaseGlyph" Text="&#xE916;" Style="{StaticResource Glyph}" Margin="0,0,8,0" FontSize="15" />
+                                <TextBlock x:Name="PhaseText" Text="待機中" Style="{StaticResource SectionTitle}" />
+                            </StackPanel>
+                            <TextBlock x:Name="PercentText" HorizontalAlignment="Right" FontSize="20" FontWeight="SemiBold" Text="" />
+                        </Grid>
+                        <ProgressBar x:Name="Progress" Height="6" Margin="0,10,0,8" Maximum="100" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="コピー済み" Style="{StaticResource Caption}" />
+                                <TextBlock x:Name="BytesText" Text="—" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="速度" Style="{StaticResource Caption}" />
+                                <TextBlock x:Name="SpeedText" Text="—" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="ファイル" Style="{StaticResource Caption}" />
+                                <TextBlock x:Name="FilesText" Text="—" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="3">
+                                <TextBlock Text="残り時間" Style="{StaticResource Caption}" />
+                                <TextBlock x:Name="EtaText" Text="—" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 速度グラフ -->
+                        <Border Margin="0,12,0,0" Height="64" CornerRadius="4" ClipToBounds="True"
+                                Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+                            <Grid>
+                                <Canvas x:Name="SpeedCanvas" SizeChanged="SpeedCanvas_SizeChanged">
+                                    <Polygon x:Name="SpeedArea" Opacity="0.25" Fill="{DynamicResource AccentFillColorDefaultBrush}" />
+                                    <Polyline x:Name="SpeedLine" StrokeThickness="1.5" Stroke="{DynamicResource AccentFillColorDefaultBrush}" />
+                                </Canvas>
+                                <TextBlock x:Name="SpeedMaxText" Style="{StaticResource Caption}" FontSize="11" Margin="6,3"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top" />
+                            </Grid>
+                        </Border>
+
+                        <TextBlock x:Name="DiskText" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                        <TextBlock x:Name="ModeText" Style="{StaticResource Caption}" />
+
+                        <!-- 結果 -->
+                        <Border x:Name="ResultPanel" Visibility="Collapsed" Margin="0,12,0,0" Padding="12,10" CornerRadius="6"
+                                Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="ResultGlyph" Style="{StaticResource Glyph}" FontSize="16" Margin="0,0,8,0" />
+                                    <TextBlock x:Name="ResultTitle" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <TextBlock x:Name="ResultDetail" Style="{StaticResource Caption}" Margin="24,4,0,0" TextWrapping="Wrap" />
+                                <Button x:Name="OverwriteConflictsButton" Margin="24,8,0,0" Padding="12,5" HorizontalAlignment="Left"
+                                        Visibility="Collapsed" Click="OverwriteConflicts_Click"
+                                        ToolTip="競合したファイルを、コピー元の内容で上書きします。置き換えた古いファイルはごみ箱へ移します (USBメモリ・ネットワーク・クラウド同期フォルダを除く)。">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE8B3;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                                        <TextBlock x:Name="OverwriteConflictsText" Text="競合したファイルを上書きしてコピー" />
+                                    </StackPanel>
+                                </Button>
+                                <Expander x:Name="IssuesExpander" Margin="0,8,0,0" Visibility="Collapsed">
+                                    <ListBox x:Name="IssuesList" MaxHeight="220" FontSize="12"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+
+                        <Expander Header="詳細ログ" Margin="0,8,0,0">
+                            <TextBox x:Name="LogBox" IsReadOnly="True" Height="140" FontFamily="Cascadia Mono, Consolas" FontSize="11"
+                                     TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+                        </Expander>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- フッター -->
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <Button x:Name="OpenDestButton" HorizontalAlignment="Left" Padding="14,7" Click="OpenDest_Click" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE838;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                    <TextBlock Text="コピー先を開く" />
+                </StackPanel>
+            </Button>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="CancelButton" Padding="18,7" Margin="0,0,8,0" Click="Cancel_Click" IsEnabled="False">中止</Button>
+                <Button x:Name="StartButton" Padding="22,7" Click="Start_Click" Style="{DynamicResource AccentButtonStyle}" IsDefault="True">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8C8;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                        <TextBlock Text="コピー開始" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

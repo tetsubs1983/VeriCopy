@@ -1,0 +1,269 @@
+<Window x:Class="VeriCopy.Gui.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VeriCopy の設定" Width="720" Height="700" MinWidth="600" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="CanResize"
+        Icon="pack://application:,,,/Assets/VeriCopy.ico"
+        Background="{DynamicResource ApplicationBackgroundBrush}">
+    <Grid Margin="20,16,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="設定" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,10" />
+
+        <TabControl Grid.Row="1" x:Name="Tabs">
+            <!-- ===================== パフォーマンス ===================== -->
+            <TabItem Header="パフォーマンス">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,10,6,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="プリセット" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,2,0,10"
+                                           Text="用途に合わせて一括で設定します。選んだあと個別に調整することもできます。" />
+                                <UniformGrid Columns="3">
+                                    <Button Margin="0,0,6,0" Padding="8,8" Click="PresetBalanced_Click" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch">
+                                        <StackPanel>
+                                            <TextBlock Text="バランス (推奨)" FontWeight="SemiBold" />
+                                            <TextBlock Text="検証あり・メモリ 1GB" Style="{StaticResource Caption}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Margin="3,0,3,0" Padding="8,8" Click="PresetFast_Click" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch">
+                                        <StackPanel>
+                                            <TextBlock Text="最高速度" FontWeight="SemiBold" />
+                                            <TextBlock Text="検証なし・大容量バッファ" Style="{StaticResource Caption}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Margin="6,0,0,0" Padding="8,8" Click="PresetSafe_Click" HorizontalContentAlignment="Left" HorizontalAlignment="Stretch">
+                                        <StackPanel>
+                                            <TextBlock Text="最大の安全性" FontWeight="SemiBold" />
+                                            <TextBlock Text="検証あり・再試行多め" Style="{StaticResource Caption}" />
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="ドライブに合わせて自動調整" Style="{StaticResource SectionTitle}" />
+                                    <CheckBox HorizontalAlignment="Right" Content="有効 (推奨)" IsChecked="{Binding AutoTune}" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                           Text="接続方式 (NVMe / SATA / USB)・種類 (SSD / HDD / USBメモリ)・同じディスクかどうかを判定し、読み書きの方法を切り替えます。USBメモリ・SDカードへは I/O を小さく多数並べ、HDD から小さいファイルを読むときは、コピー中に読み方を実測して速い方を選びます (断片化したドライブ向け)。" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="物理メモリの使用量 (I/O バッファ)" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock x:Name="RamText" HorizontalAlignment="Right" FontWeight="SemiBold" />
+                                </Grid>
+                                <Slider x:Name="RamSlider" Margin="0,10,0,4" Minimum="256" TickFrequency="256" IsSnapToTickEnabled="True"
+                                        Value="{Binding RamMB}" ValueChanged="RamSlider_ValueChanged" />
+                                <Grid>
+                                    <TextBlock Text="256 MB" Style="{StaticResource Caption}" />
+                                    <TextBlock x:Name="RamMaxText" Style="{StaticResource Caption}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0"
+                                           Text="OS のファイルキャッシュを通さず、確保したメモリで直接ディスクと読み書きします。大きくすると、同じ HDD 内でのコピー (まとめて読んでからまとめて書く) や、読み込みと書き込みの速度差が大きい場合に有利です。SSD 同士なら 1 GB で十分です。" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="1 回の I/O サイズ" Style="{StaticResource SectionTitle}" />
+                                    <ComboBox x:Name="ChunkBox" HorizontalAlignment="Right" MinWidth="120" SelectedItem="{Binding ChunkMB}" ItemStringFormat="{}{0} MB" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0"
+                                           Text="大きなファイルを読み書きする単位です。NVMe SSD では 8〜16 MB、HDD では 16〜32 MB が目安です。これより小さいファイルは並列にまとめて処理します。" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="並列コピー数" Style="{StaticResource SectionTitle}" />
+                                    <CheckBox x:Name="ThreadsAutoCheck" HorizontalAlignment="Right" Content="自動 (推奨)" IsChecked="{Binding ThreadsAuto}" Checked="ThreadsAuto_Changed" Unchecked="ThreadsAuto_Changed" />
+                                </Grid>
+                                <Grid x:Name="ThreadsPanel" Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="56" />
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="ThreadsSlider" Minimum="1" Maximum="32" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Threads}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Value, ElementName=ThreadsSlider}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0"
+                                           Text="小さいファイルを同時にいくつ書き込むか。自動では、コピー先が SSD なら CPU 数 (最大 16)、HDD・USB・ネットワークなら 8 にします。読み込みはこれとは別に、コピー元が HDD ならパス順に (シークを避けて) 行います。" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="200" />
+                                        <ColumnDefinition Width="40" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="同時 I/O 数 (キュー深度)" Style="{StaticResource SectionTitle}" />
+                                    <Slider x:Name="QueueSlider" Grid.Column="1" Minimum="1" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True"
+                                            Value="{Binding QueueDepth}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=QueueSlider}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0"
+                                           Text="大きなファイル 1 つあたり、先読み・書き込みを同時にいくつ発行するか。既定の 4 で NVMe の性能をほぼ引き出せます。" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ===================== 安全性 ===================== -->
+            <TabItem Header="安全性">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,10,6,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox Content="コピー後にディスクから読み戻して検証する" FontWeight="SemiBold" IsChecked="{Binding Verify}" />
+                                <TextBlock Style="{StaticResource Caption}" Margin="28,4,0,0"
+                                           Text="書き込んだファイルを OS のキャッシュを通さずに読み戻し、xxHash128 でコピー元と照合します。HDD ではコピー時間が約 2 倍になります。" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox Content="ディスクへの書き込み完了を確認してから完了にする" FontWeight="SemiBold" IsChecked="{Binding Flush}" />
+                                <TextBlock Style="{StaticResource Caption}" Margin="28,4,0,0"
+                                           Text="オフにすると、データがメモリ上にあるうちに完了扱いになります (エクスプローラーと同じ)。USB を抜いたり電源が落ちたりすると失われる可能性があります。" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="同名で内容が異なるファイルの既定の扱い" Style="{StaticResource SectionTitle}" />
+                                    <ComboBox x:Name="OverwriteBox" HorizontalAlignment="Right" MinWidth="220">
+                                        <ComboBoxItem Content="上書きしない" />
+                                        <ComboBoxItem Content="コピー元が新しければ上書き (推奨)" />
+                                        <ComboBoxItem Content="常に上書き" />
+                                    </ComboBox>
+                                </Grid>
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0"
+                                           Text="上書きする場合も、新しいファイルの書き込みと検証が終わるまで古いファイルは残ります。置き換えた古いファイルはごみ箱へ移すので元に戻せます (USBメモリ・ネットワーク・クラウド同期フォルダを除く。同期フォルダでは同期アプリ側に以前の版が残ります)。コピー先の方が新しい場合は上書きせず「競合」として日時とともに表示します。" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="200" />
+                                        <ColumnDefinition Width="40" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="エラー時の再試行回数" Style="{StaticResource SectionTitle}" />
+                                    <Slider x:Name="RetrySlider" Grid.Column="1" Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                                            Value="{Binding Retries}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=RetrySlider}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0"
+                                           Text="他のアプリが一時的にファイルを使用中の場合や、検証で不一致が見つかった場合に、間隔を空けてやり直します。" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ===================== エクスプローラー連携 ===================== -->
+            <TabItem Header="エクスプローラー連携">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,10,6,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox x:Name="ContextMenuCheck" Content="右クリックメニューに VeriCopy を追加する" FontWeight="SemiBold" />
+                                <TextBlock x:Name="ContextMenuStatus" Style="{StaticResource Caption}" Margin="28,4,0,0" />
+                                <StackPanel Margin="28,12,0,0">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                        <TextBlock Text="&#xE8C8;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                                        <TextBlock Text="VeriCopy でコピー..." FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource Caption}" Margin="22,0,0,10"
+                                               Text="ファイルやフォルダを右クリック → VeriCopy が開き、選んだ項目がコピー元に入ります。複数選択にも対応しています。" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                        <TextBlock Text="&#xE77F;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                                        <TextBlock Text="VeriCopy でここに貼り付け" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource Caption}" Margin="22,0,0,0"
+                                               Text="エクスプローラーで Ctrl+C したファイルを、フォルダ・フォルダの空白部分・ドライブを右クリックして貼り付けると、検証付きでコピーします。" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox Content="「ここに貼り付け」ですぐにコピーを開始する" IsChecked="{Binding AutoStartOnPaste}" />
+                                <TextBlock Style="{StaticResource Caption}" Margin="28,4,0,0"
+                                           Text="オフにすると、ウィンドウで内容を確認してから「コピー開始」を押します。" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="ご注意" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0"
+                                           Text="・Windows 11 では「その他のオプションを確認」(または Shift + 右クリック) の中に表示されます。&#x0a;・登録は現在のユーザーだけに行われ、管理者権限は不要です。&#x0a;・VeriCopy.exe を別の場所に移動した場合は、ここで一度オフ → オンにして登録し直してください。" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ===================== その他 ===================== -->
+            <TabItem Header="その他">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,10,6,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox Content="ログファイルを保存する" FontWeight="SemiBold" IsChecked="{Binding WriteLog}" x:Name="LogCheck" />
+                                <TextBlock Style="{StaticResource Caption}" Margin="28,4,0,8" Text="結果・失敗したファイル・スキップした競合を日付ごとのファイルに追記します。" />
+                                <Grid Margin="28,0,0,0" IsEnabled="{Binding IsChecked, ElementName=LogCheck}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding LogDir}" />
+                                    <Button Grid.Column="1" Margin="6,0,0,0" Padding="10,4" Click="BrowseLog_Click">参照...</Button>
+                                    <Button Grid.Column="2" Margin="6,0,0,0" Padding="10,4" Click="OpenLog_Click">開く</Button>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox Content="完了時に音で知らせる" IsChecked="{Binding PlaySoundWhenDone}" />
+                                <CheckBox Content="完了したらコピー先フォルダを開く" Margin="0,10,0,0" IsChecked="{Binding OpenDestWhenDone}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="バージョン情報" Style="{StaticResource SectionTitle}" />
+                                <TextBlock x:Name="AboutText" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <Grid Grid.Row="2" Margin="0,14,0,0">
+            <Button HorizontalAlignment="Left" Padding="14,6" Click="Reset_Click">既定に戻す</Button>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Padding="18,6" Margin="0,0,8,0" IsCancel="True">キャンセル</Button>
+                <Button Padding="22,6" Click="Save_Click" IsDefault="True" Style="{DynamicResource AccentButtonStyle}">保存</Button>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

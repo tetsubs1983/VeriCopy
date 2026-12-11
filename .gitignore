@@ -1,0 +1,8 @@
+# ビルド出力
+bin/
+obj/
+dist/
+release/
+*.user
+.vs/
+*.suo
