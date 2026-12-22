@@ -10,6 +10,9 @@ namespace VeriCopy.Gui;
 ///   (なし)              通常起動
 ///   --add &lt;path&gt;...    コピー元に追加 (右クリック「VeriCopy でコピー...」)。既に開いているウィンドウがあればそこに追加
 ///   --paste &lt;dir&gt;      クリップボードのファイルを dir にコピー (右クリック「VeriCopy でここに貼り付け」)
+///   --paste-list &lt;file&gt;  一覧ファイル (1行目がコピー先、2行目以降がコピー元) の内容をコピー (標準コピーの置き換えから)
+///   --agent / --stop-agent   標準コピーの置き換え用の常駐を開始/終了 (Program.cs)
+///   --enable-default-copy / --disable-default-copy   標準コピーの置き換えを有効/無効にして終了 (Program.cs)
 ///   --dest &lt;dir&gt;       コピー先を指定
 ///   --start             すぐにコピーを開始
 ///   --register-context-menu / --unregister-context-menu   右クリックメニューを登録/解除して終了
@@ -34,7 +37,7 @@ public partial class App : Application
         }
         var settings = AppSettings.Load();
 
-        if (args.Paste == null && args.Snapshot == null)
+        if (args.Paste == null && args.PasteList == null && args.Snapshot == null)
         {
             _single = new SingleInstance();
             if (!_single.IsPrimary && args.Add.Count > 0 && SingleInstance.TrySend(args.Add))
@@ -66,6 +69,20 @@ public partial class App : Application
             }
         }
 
+        if (args.PasteList != null)
+        {
+            try
+            {
+                var lines = File.ReadAllLines(args.PasteList);
+                File.Delete(args.PasteList);
+                win.SetDestination(lines[0]);
+                win.AddSources(lines.Skip(1));
+                win.CloseWhenDone = settings.AutoStartOnPaste;
+                autoStart |= settings.AutoStartOnPaste;
+            }
+            catch (Exception ex) { win.ShowNotice($"貼り付ける項目を読み取れませんでした: {ex.Message}"); }
+        }
+
         if (_single is { IsPrimary: true })
             _single.Listen(paths => win.Dispatcher.BeginInvoke(() => win.ReceiveFromOtherInstance(paths)));
 
@@ -76,6 +93,7 @@ public partial class App : Application
         }
 
         win.Show();
+        if (args.PasteList != null) win.BringToFront();
         if (autoStart) win.StartCopy();
     }
 
@@ -151,7 +169,7 @@ public partial class App : Application
     private sealed class Args
     {
         public List<string> Add { get; } = new();
-        public string? Paste, Dest, Snapshot, RegistryRoot;
+        public string? Paste, PasteList, Dest, Snapshot, RegistryRoot;
         public bool Start, SnapshotSettings;
         public bool? Register;
         public int Delay = 800, Tab;
@@ -192,6 +210,7 @@ public partial class App : Application
                 {
                     case "--add": while (i + 1 < a.Length && !a[i + 1].StartsWith("--")) r.Add.Add(a[++i]); break;
                     case "--paste": r.Paste = Next(); break;
+                    case "--paste-list": r.PasteList = Next(); break;
                     case "--dest": r.Dest = Next(); break;
                     case "--start": r.Start = true; break;
                     case "--snapshot": r.Snapshot = Next(); break;

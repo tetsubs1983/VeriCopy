@@ -60,6 +60,20 @@ Filename: "{app}\{#AppExe}"; Description: "{#AppName} を起動する"; Flags: n
 [Code]
 const
   MenuKey = 'Software\Classes\*\shell\VeriCopy.Copy\command';
+  RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+  RunValue = 'VeriCopyDefaultCopy';   // src\Gui\DefaultCopy.cs と同じ名前
+
+var
+  DefaultCopyWasOn: Boolean;
+
+// 「Windows の標準コピーを VeriCopy にする」がこのフォルダの exe で有効か
+function DefaultCopyPointsHere: Boolean;
+var
+  s: String;
+begin
+  Result := RegQueryStringValue(HKCU, RunKey, RunValue, s) and
+            (Pos(Lowercase(ExpandConstant('{app}\{#AppExe}')), Lowercase(s)) > 0);
+end;
 
 function MenuPointsHere: Boolean;
 var
@@ -158,8 +172,13 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   failed, f: String;
   newDir: String;
+  code: Integer;
 begin
   Result := '';
+  // 標準コピーの常駐が exe を使っているため、更新の前に止める (完了後に CurStepChanged で再開)
+  DefaultCopyWasOn := RegValueExists(HKCU, RunKey, RunValue);
+  if DefaultCopyPointsHere and FileExists(ExpandConstant('{app}\{#AppExe}')) then
+    ExecAsOriginalUser(ExpandConstant('{app}\{#AppExe}'), '--stop-agent', '', SW_HIDE, ewWaitUntilTerminated, code);
   newDir := ExpandConstant('{app}');
   failed := '';
   if IsWin64 then
@@ -175,7 +194,12 @@ begin
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
+var
+  code: Integer;
 begin
+  // 有効だった場合だけ、新しい exe で登録し直して常駐を再開する
+  if (CurStep = ssPostInstall) and DefaultCopyWasOn then
+    ExecAsOriginalUser(ExpandConstant('{app}\{#AppExe}'), '--enable-default-copy', '', SW_HIDE, ewWaitUntilTerminated, code);
   if (CurStep = ssPostInstall) and WizardIsTaskSelected('addpath') then
     AddToPath(ExpandConstant('{app}'));
 end;
@@ -188,6 +212,8 @@ begin
   // [UninstallRun] の Check はインストール時に評価されるため、ここ (アンインストール時、ファイル削除前) で判定する。
   if (CurUninstallStep = usUninstall) and MenuPointsHere then
     Exec(ExpandConstant('{app}\{#AppExe}'), '--unregister-context-menu', '', SW_HIDE, ewWaitUntilTerminated, code);
+  if (CurUninstallStep = usUninstall) and DefaultCopyPointsHere then
+    Exec(ExpandConstant('{app}\{#AppExe}'), '--disable-default-copy', '', SW_HIDE, ewWaitUntilTerminated, code);
   if CurUninstallStep = usPostUninstall then
     RemoveFromPath(ExpandConstant('{app}'));
 end;

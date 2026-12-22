@@ -185,6 +185,14 @@
                     <StackPanel>
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
+                                <CheckBox x:Name="DefaultCopyCheck" Content="Windows の標準コピーを VeriCopy にする" FontWeight="SemiBold" />
+                                <TextBlock x:Name="DefaultCopyStatus" Style="{StaticResource Caption}" Margin="28,4,0,0" />
+                                <TextBlock Style="{StaticResource Caption}" Margin="28,8,0,0"
+                                           Text="エクスプローラーやデスクトップで Ctrl+C したファイルを Ctrl+V で貼り付けると、VeriCopy が検証付きでコピーします。問題なく完了したらウィンドウは自動で閉じます。&#x0a;・次の場合は今までどおり Windows が処理します: 切り取り (移動)、同じフォルダでの複製、管理者の許可が必要な場所、ドラッグ&amp;ドロップ、右クリックやツールバーの「貼り付け」。&#x0a;・VeriCopy でのコピーは Ctrl+Z で元に戻せません。&#x0a;・Ctrl+V を受け取るため、サインイン時から VeriCopy が常駐します。" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
                                 <CheckBox x:Name="ContextMenuCheck" Content="右クリックメニューに VeriCopy を追加する" FontWeight="SemiBold" />
                                 <TextBlock x:Name="ContextMenuStatus" Style="{StaticResource Caption}" Margin="28,4,0,0" />
                                 <StackPanel Margin="28,12,0,0">
@@ -205,7 +213,7 @@
                         </Border>
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
-                                <CheckBox Content="「ここに貼り付け」ですぐにコピーを開始する" IsChecked="{Binding AutoStartOnPaste}" />
+                                <CheckBox Content="貼り付けですぐにコピーを開始する" IsChecked="{Binding AutoStartOnPaste}" />
                                 <TextBlock Style="{StaticResource Caption}" Margin="28,4,0,0"
                                            Text="オフにすると、ウィンドウで内容を確認してから「コピー開始」を押します。" />
                             </StackPanel>
@@ -214,7 +222,7 @@
                             <StackPanel>
                                 <TextBlock Text="ご注意" Style="{StaticResource SectionTitle}" />
                                 <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0"
-                                           Text="・Windows 11 では「その他のオプションを確認」(または Shift + 右クリック) の中に表示されます。&#x0a;・登録は現在のユーザーだけに行われ、管理者権限は不要です。&#x0a;・VeriCopy.exe を別の場所に移動した場合は、ここで一度オフ → オンにして登録し直してください。" />
+                                           Text="・右クリックメニューは、Windows 11 では「その他のオプションを確認」(または Shift + 右クリック) の中に表示されます。&#x0a;・登録は現在のユーザーだけに行われ、管理者権限は不要です。&#x0a;・VeriCopy.exe を別の場所に移動した場合は、ここで一度オフ → オンにして登録し直してください。" />
                             </StackPanel>
                         </Border>
                     </StackPanel>

@@ -8,9 +8,10 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>VeriCopy</AssemblyName>
     <RootNamespace>VeriCopy.Gui</RootNamespace>
+    <StartupObject>VeriCopy.Gui.Program</StartupObject>
     <ApplicationIcon>Assets\VeriCopy.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.5.0</Version>
+    <Version>0.6.0</Version>
     <Product>VeriCopy</Product>
     <Description>検証付き高速コピー</Description>
     <!-- WPF の Fluent テーマ (Windows 11 風) は試験的APIのため警告を抑制 -->

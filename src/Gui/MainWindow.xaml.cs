@@ -84,9 +84,23 @@ public partial class MainWindow : Window
     {
         AddSources(paths);
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
-        Activate();
-        Topmost = true; Topmost = false;   // 前面に出す
+        BringToFront();
         if (IsRunning) ShowNotice("コピー実行中のため、追加した項目は次回のコピー対象になります。");
+    }
+
+    public void BringToFront()
+    {
+        Activate();
+        Topmost = true; Topmost = false;
+    }
+
+    /// <summary>問題なく完了したら自動で閉じる (Windows のコピー画面と同じ動き)。</summary>
+    public bool CloseWhenDone { get; set; }
+
+    private async void CloseSoon()
+    {
+        await Task.Delay(1500);
+        if (!IsRunning && OwnedWindows.Count == 0) Close();
     }
 
     private bool _forceClose;
@@ -308,7 +322,8 @@ public partial class MainWindow : Window
         OpenDestButton.Visibility = Visibility.Visible;
         if (_settings.PlaySoundWhenDone) (r.Errors.Count > 0 ? SystemSounds.Hand : SystemSounds.Asterisk).Play();
         if (_settings.OpenDestWhenDone && r.Errors.Count == 0) OpenDest_Click(this, new RoutedEventArgs());
-        if (!IsActive) FlashTaskbar();
+        if (CloseWhenDone && issues.Count == 0) CloseSoon();
+        else if (!IsActive) FlashTaskbar();
     }
 
     private void ShowResultBox(string glyph, string brushKey, string title, string detail, IReadOnlyList<string> issues)

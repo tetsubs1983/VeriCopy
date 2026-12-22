@@ -28,6 +28,10 @@ public partial class SettingsWindow : Window
 
         ContextMenuCheck.IsChecked = ContextMenuRegistrar.IsRegistered();
         UpdateContextMenuStatus();
+        DefaultCopyCheck.IsChecked = DefaultCopy.IsEnabled();
+        DefaultCopyStatus.Text = DefaultCopy.IsEnabled() ? "有効です。"
+            : DefaultCopy.EnabledElsewhere() is { } other ? $"別の場所の VeriCopy で有効です ({other})。チェックを入れて保存すると、この exe に切り替えます。"
+            : "現在は無効です (Windows の標準コピーを使います)。";
         var ver = typeof(SettingsWindow).Assembly.GetName().Version;
         AboutText.Text = $"VeriCopy {ver?.ToString(3)}\n実行ファイル: {Environment.ProcessPath}\n設定ファイル: {AppSettings.FilePath}";
         Bind();
@@ -133,6 +137,18 @@ public partial class SettingsWindow : Window
         catch (Exception ex)
         {
             MessageBox.Show(this, $"右クリックメニューの登録に失敗しました:\n{ex.Message}", "VeriCopy", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        try
+        {
+            bool want = DefaultCopyCheck.IsChecked == true;
+            // 別の場所の VeriCopy で有効な場合、チェックを入れずに保存しただけでは変更しない
+            if (want && !DefaultCopy.IsEnabled()) DefaultCopy.Enable();
+            else if (!want && DefaultCopy.IsEnabled()) DefaultCopy.Disable();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"標準コピーの設定に失敗しました:\n{ex.Message}", "VeriCopy", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         try { _edit.Save(); }
